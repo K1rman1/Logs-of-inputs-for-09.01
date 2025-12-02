@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История входов</title>
+    <style>
+      
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>История входов в систему</h1>
+        <div>
+            <span id="username"></span>
+            <a href="/logout">Выйти</a>
+        </div>
+    </div>
+
+    <div id="loginHistory">
+        <h2>Все входы в систему</h2>
+        <div class="container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Пользователь</th>
+                        <th>Дата и время</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/profile">Профиль</a>
+    </div>
+
+    <script>
+        async function loadData() {
+            try {
+                const [userResponse, historyResponse] = await Promise.all([
+                    fetch('/api/user'),
+                    fetch('/api/login-history')
+                ]);
+
+                const user = await userResponse.json();
+                const history = await historyResponse.json();
+
+                document.getElementById('username').textContent = `Привет, ${user.username}!`;
+
+                const table = document.getElementById('historyTable');
+                table.innerHTML = '';
+
+                history.forEach(entry => {
+                    const row = table.insertRow();
+                    row.insertCell(0).textContent = entry.id;
+                    row.insertCell(1).textContent = entry.username;
+                    row.insertCell(2).textContent = entry.timestamp;
+                });
+
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
